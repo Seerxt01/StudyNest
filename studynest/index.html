@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyNest — Immersive Focus</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+<div class="app midnight" id="app">
+
+  <!-- ── BACKGROUNDS ── -->
+  <div class="bg-layer" id="bg-cafe">
+    <div class="rain-container" id="rain"></div>
+    <div class="window-glow"></div>
+    <div class="cafe-vignette"></div>
+  </div>
+
+  <div class="bg-layer" id="bg-forest">
+    <div class="fog-layer fog-1"></div>
+    <div class="fog-layer fog-2"></div>
+    <div id="particles"></div>
+    <div class="light-ray ray-1"></div>
+    <div class="light-ray ray-2"></div>
+  </div>
+
+  <div class="bg-layer active" id="bg-midnight">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="midnight-grid"></div>
+  </div>
+
+  <!-- ── TOP BAR ── -->
+  <header class="top-bar">
+    <span class="logo">StudyNest</span>
+    <div class="dot"></div>
+    <span class="session-label" id="sessionLabel">Deep Focus</span>
+  </header>
+
+  <!-- ── THEME SWITCHER ── -->
+  <div class="theme-switcher">
+    <button class="theme-btn" id="btn-cafe"     aria-label="Rainy Café theme"       onclick="switchTheme('cafe')">
+      <span class="theme-btn-inner"></span>
+      <span class="theme-tooltip">Rainy Café</span>
+    </button>
+    <button class="theme-btn" id="btn-forest"   aria-label="Forest Focus theme"     onclick="switchTheme('forest')">
+      <span class="theme-btn-inner"></span>
+      <span class="theme-tooltip">Forest Focus</span>
+    </button>
+    <button class="theme-btn active" id="btn-midnight" aria-label="Midnight Gradient theme" onclick="switchTheme('midnight')">
+      <span class="theme-btn-inner"></span>
+      <span class="theme-tooltip">Midnight</span>
+    </button>
+  </div>
+
+  <!-- ── THEME TOAST ── -->
+  <div class="theme-name-toast" id="themeToast"></div>
+
+  <!-- ── MAIN UI ── -->
+  <main class="ui-layer">
+
+    <!-- MODE TABS -->
+    <nav class="mode-tabs" aria-label="Pomodoro modes">
+      <button class="mode-tab active" data-mode="focus"  data-mins="25" data-label="pomodoro"    onclick="setMode(this)">Focus</button>
+      <button class="mode-tab"        data-mode="short"  data-mins="5"  data-label="short break" onclick="setMode(this)">Short Break</button>
+      <button class="mode-tab"        data-mode="long"   data-mins="15" data-label="long break"  onclick="setMode(this)">Long Break</button>
+    </nav>
+
+    <!-- TIMER -->
+    <section class="timer-container" aria-label="Timer">
+      <div class="timer-ring-wrap">
+        <svg class="timer-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="midnightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#3b82f6"/>
+            </linearGradient>
+            <linearGradient id="cafeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#e8a04a"/>
+              <stop offset="100%" stop-color="#c47a1e"/>
+            </linearGradient>
+            <linearGradient id="forestGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4caf82"/>
+              <stop offset="100%" stop-color="#1d9e75"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <circle class="ring-track" cx="110" cy="110" r="96"/>
+          <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="96"
+            stroke-dasharray="603.2" stroke-dashoffset="0" filter="url(#glow)"/>
+        </svg>
+        <div class="timer-inner">
+          <div class="timer-display" id="timerDisplay" aria-live="polite">25:00</div>
+          <div class="timer-mode-label" id="timerLabel">pomodoro</div>
+        </div>
+        <div class="pulse-ring" id="pulseRing"></div>
+        <div class="pulse-ring pulse-ring-2"></div>
+      </div>
+
+      <!-- CONTROLS -->
+      <div class="controls">
+        <button class="ctrl-btn skip-btn" onclick="resetTimer()" aria-label="Reset timer" title="Reset">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+
+        <button class="ctrl-btn play-btn" onclick="toggleTimer()" id="playBtn" aria-label="Start/pause timer">
+          <svg id="playIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5,3 19,12 5,21"/>
+          </svg>
+        </button>
+
+        <button class="ctrl-btn skip-btn" onclick="skipSession()" aria-label="Skip session" title="Skip">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5,4 15,12 5,20"/>
+            <line x1="19" y1="4" x2="19" y2="20"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANELS ROW -->
+    <div class="panels-row">
+
+      <!-- SOUNDS PANEL -->
+      <div class="glass-panel panel-sounds">
+        <div class="panel-title">Ambience</div>
+        <div class="sound-items" id="soundList"></div>
+      </div>
+
+      <!-- TASKS PANEL -->
+      <div class="glass-panel panel-tasks">
+        <div class="panel-title">Today's Focus</div>
+        <div class="task-input-row">
+          <input class="task-input" id="taskInput" placeholder="Add a task…" maxlength="50"
+            onkeydown="if(event.key==='Enter') addTask()" autocomplete="off" />
+          <button class="add-btn" onclick="addTask()" aria-label="Add task">+</button>
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </div>
+
+      <!-- STATS PANEL -->
+      <div class="glass-panel panel-stats">
+        <div class="panel-title">Sessions</div>
+        <div class="sessions-grid" id="sessionsGrid"></div>
+        <div class="stat-block">
+          <div class="session-stat" id="statMin">0</div>
+          <div class="session-sub">minutes today</div>
+        </div>
+        <div class="stat-block" style="margin-top:12px;">
+          <div class="session-stat" id="statSessions">0</div>
+          <div class="session-sub">sessions done</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── AMBIENT LABEL ── -->
+  <footer class="ambient-label" id="ambientLabel">Midnight Gradient · Deep Focus Mode</footer>
+
+  <!-- ── COMPLETION FLASH ── -->
+  <div class="completion-flash" id="completionFlash"></div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
