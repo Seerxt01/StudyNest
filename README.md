@@ -1,0 +1,11 @@
+✨ Features
+- Pomodoro focus timer
+- Immersive animated themes
+- Ambient sound system
+- Persistent analytics
+- Task management
+- Study streak tracking
+- Productivity insights
+- Responsive design
+- Glassmorphism UI
+- Session history & journaling
